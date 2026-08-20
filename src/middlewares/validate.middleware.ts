@@ -2,9 +2,11 @@ import type { NextFunction, Request, Response } from "express";
 import AppError from "../errors/AppError.js";
 import type { ZodType } from "zod";
 
-function validate(schema: ZodType) {
+type ValidateTarget = "body" | "params" | "query";
+
+function validate(schema: ZodType, target: ValidateTarget = "body") {
   return (req: Request, _: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
+    const result = schema.safeParse(req[target]);
 
     if (!result.success) {
       const errorStack: Record<string, string> = {};
@@ -22,7 +24,7 @@ function validate(schema: ZodType) {
       );
     }
 
-    req.body = result.data;
+    if (target === "body") req.body = result.data;
 
     next();
   }

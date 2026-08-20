@@ -5,7 +5,7 @@ function sendResponse(
   res: Response,
   statusCode: number,
   message: string,
-  data: unknown = null,
+  data?: unknown,
 ) {
   const response: SuccessResponse = {
     success: true,
