@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import AppError from "../errors/AppError.js";
+import chalk from "chalk";
 
 function errorHandler(
   err: Error,
@@ -7,7 +8,7 @@ function errorHandler(
   res: Response,
   __: NextFunction,
 ) {
-  console.error("GlobalErrorHandler:", err);
+  console.error(chalk.red("GlobalErrorHandler:", err));
 
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({

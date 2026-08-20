@@ -5,12 +5,14 @@ import { Router } from "express";
 
 const router = Router();
 
+// User login ——————————————————————————————
 router.post(
   "/login",
   validate(authValidator.login),
   authController.login
 )
 
+// User Signup ——————————————————————————————
 router.post(
   "/signup",
   validate(authValidator.signup),

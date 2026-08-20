@@ -1,20 +1,40 @@
+import * as tokenServices from "../../services/auth/token.service.js";
 import * as authServices from "../../services/auth/auth.service.js";
 import type { NextFunction, Request, Response } from "express";
 import sendResponse from "../../utils/response.util.js";
 
-export async function login(req: Request, res: Response, next: NextFunction) {
+// Admin login ——————————————————————————————
+// Move this service to admin/auth.service
+export async function adminLogin(req: Request, res: Response, next: NextFunction) {
   try {
     const { username, password } = req.body;
 
-    const data = authServices.login({ username, password });
+    const user = authServices.adminLogin({ username, password });
+    const tokens = tokenServices.generateTokens(user);
 
-    return sendResponse(res, 200, "Login successful!", data)
+    return sendResponse(res, 200, "Login successful!", { tokens, user });
 
   } catch (error) {
     next(error)
   }
 }
 
+// User login ——————————————————————————————
+export async function login(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { username, password } = req.body;
+
+    const user = authServices.login({ username, password });
+    const tokens = tokenServices.generateTokens(user);
+
+    return sendResponse(res, 200, "Login successful!", { tokens, user });
+
+  } catch (error) {
+    next(error)
+  }
+}
+
+// User Signup ——————————————————————————————
 export async function signup(req: Request, res: Response, next: NextFunction) {
   try {
     const { username, password } = req.body;

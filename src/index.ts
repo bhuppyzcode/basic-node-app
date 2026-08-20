@@ -8,6 +8,7 @@ const PORT = process.env.PORT
 app.use("/api/v1", router);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(chalk.cyan(`App is up and running on the port: ${PORT}`))
+app.listen(PORT, (error) => {
+  console.info(chalk.cyan(`App is up and running on the port: ${PORT}`))
+  console.assert(!error, chalk.red(`Error occurred while app starting : ${error}`))
 });
