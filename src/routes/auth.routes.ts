@@ -19,4 +19,10 @@ router.post(
   authController.signup
 )
 
+// Admin | User Logout ——————————————————————————————
+router.post(
+  "/logout",
+  authController.logout
+)
+
 export default router;

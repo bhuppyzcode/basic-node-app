@@ -61,3 +61,15 @@ export async function signup(req: Request, res: Response, next: NextFunction) {
     next(error)
   }
 }
+
+// Admin | User Logout ——————————————————————————————
+export async function logout(req: Request, res: Response, next: NextFunction) {
+  try {
+
+    res.clearCookie("token");
+    return sendResponse(res, 200, "Logged out successful!")
+
+  } catch (error) {
+    next(error)
+  }
+}
