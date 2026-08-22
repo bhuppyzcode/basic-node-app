@@ -17,7 +17,6 @@ export async function createOne(req: Request, res: Response, next: NextFunction)
 // Get all users ——————————————————————————————
 export async function getAll(_: Request, res: Response, next: NextFunction) {
   try {
-
     const data = usersServices.getAll();
 
     return sendResponse(res, 200, "Users list!", data)

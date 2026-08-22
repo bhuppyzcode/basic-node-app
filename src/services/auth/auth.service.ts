@@ -1,5 +1,5 @@
-import { LoginInput, SignupInput } from "../../types/auth.types.js";
 import users from "../../../temp-database.json"with { type: "json" };
+import { LoginInput, SignupInput } from "../../types/auth.types.js";
 import { USER_ROLES } from "../../constants/user.constants.js";
 import AppError from "../../errors/AppError.js";
 

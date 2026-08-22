@@ -1,4 +1,5 @@
 import type { TokenPayload } from "../../types/auth.types.js";
+import AppError from "../../errors/AppError.js";
 import jwt, { SignOptions } from "jsonwebtoken";
 
 const issuer = "node-app";
@@ -8,39 +9,60 @@ const REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY! ?? "1d";
 const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET! ?? "JWT_ACCESS_SECRET";
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET! ?? "JWT_REFRESH_SECRET";
 
+export function decodeToken(token: string): TokenPayload {
+  return jwt.verify(token, ACCESS_SECRET, { issuer, audience }) as TokenPayload;
+}
 
 export function generateTokens(
   user: TokenPayload
 ): { accessToken: string, refreshToken: string } {
-  const accessToken = generateAccessToken(user);
-  const refreshToken = generateRefreshToken(user);
+  const accessToken = generateToken(user, "access");
+  const refreshToken = generateToken(user, "refresh");
 
   return { accessToken, refreshToken }
 }
-export function generateAccessToken(
-  user: TokenPayload
+
+export function generateToken(
+  user: TokenPayload,
+  type: "access" | "refresh",
 ): string {
   return jwt.sign(
-    { user: user.id, role: user.role, type: "access" },
-    ACCESS_SECRET,
-    { expiresIn: ACCESS_EXPIRY as SignOptions["expiresIn"], issuer, audience },
+    { id: user.id, role: user.role, type: "access" },
+    type === "access" ? ACCESS_SECRET : REFRESH_SECRET,
+    {
+      issuer,
+      audience,
+      expiresIn: (
+        type === "access" ? ACCESS_EXPIRY : REFRESH_EXPIRY
+      ) as SignOptions["expiresIn"],
+    },
   );
 }
 
-export function generateRefreshToken(
-  user: TokenPayload
-): string {
-  return jwt.sign(
-    { user: user.id, role: user.role, type: "access" },
-    REFRESH_SECRET,
-    { expiresIn: REFRESH_EXPIRY as SignOptions["expiresIn"], issuer, audience },
-  );
-}
+export function verifyAccessToken(
+  token: string,
+  type: "access" | "refresh",
+): TokenPayload | undefined {
+  try {
+    return jwt.verify(
+      token,
+      type === "access" ? ACCESS_SECRET : REFRESH_SECRET,
+      { issuer, audience }
+    ) as TokenPayload;
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError)
+      throw new AppError(
+        "JWT token expired!",
+        401,
+        "TokenExpiredError"
+      );
+    if (error instanceof jwt.JsonWebTokenError)
+      throw new AppError(
+        "JWT token required!",
+        401,
+        "JsonWebTokenError"
+      );
 
-export function verifyAccessToken(token: string): TokenPayload {
-  return jwt.verify(token, ACCESS_SECRET, { issuer, audience }) as TokenPayload;
-}
-
-export function verifyRefreshToken(token: string): TokenPayload {
-  return jwt.verify(token, REFRESH_SECRET, { issuer, audience }) as TokenPayload;
+    throw error
+  }
 }

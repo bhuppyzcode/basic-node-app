@@ -12,6 +12,13 @@ export async function adminLogin(req: Request, res: Response, next: NextFunction
     const user = authServices.adminLogin({ username, password });
     const tokens = tokenServices.generateTokens(user);
 
+    res.cookie("token", tokens.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 5 * 60 * 1000, // 15 minutes
+    });
+
     return sendResponse(res, 200, "Login successful!", { tokens, user });
 
   } catch (error) {
@@ -26,6 +33,13 @@ export async function login(req: Request, res: Response, next: NextFunction) {
 
     const user = authServices.login({ username, password });
     const tokens = tokenServices.generateTokens(user);
+
+    res.cookie("token", tokens.accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 5 * 60 * 1000, // 15 minutes
+    });
 
     return sendResponse(res, 200, "Login successful!", { tokens, user });
 
