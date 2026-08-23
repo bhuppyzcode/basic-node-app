@@ -17,8 +17,8 @@ router.use(
 
 router.use(
   "/users",
-  authenticate,
-  authorize(USER_ROLES.ADMIN),
+  // authenticate,
+  // authorize(USER_ROLES.ADMIN),
   usersRoutes
 );
 

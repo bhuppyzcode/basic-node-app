@@ -1,5 +1,6 @@
 import { LoginInput, SignupInput } from "../../types/auth.types.js";
 import { USER_ROLES } from "../../constants/user.constants.js";
+import * as cryptoServices from "../../utils/crypto.util.js";
 import { generateId } from "../../utils/crypto.util.js";
 import { CreateUser } from "../../types/user.types.js";
 import AppError from "../../errors/AppError.js";
@@ -7,7 +8,7 @@ import database from "../../config/db.js";
 
 // Admin login ——————————————————————————————
 // Move this service to admin/auth.service
-export function adminLogin(data: LoginInput) {
+export async function adminLogin(data: LoginInput) {
   const exists = database.prepare(`
     SELECT * From users
     WHERE username = ?
@@ -17,7 +18,11 @@ export function adminLogin(data: LoginInput) {
     throw new AppError("Unauthorized login!", 403, "UNAUTHORIZED")
   }
 
-  if (exists.password !== data.password) {
+  // Compare password
+  const [salt, hashPassword] = exists.password.split(":");
+  const isCorrect = await cryptoServices.verifyPassword(data.password, salt, hashPassword);
+
+  if (!isCorrect) {
     throw new AppError("Invalid credentials!", 400, "INVALID_CREDS")
   }
 
@@ -27,7 +32,7 @@ export function adminLogin(data: LoginInput) {
 }
 
 // User login ——————————————————————————————
-export function login(data: LoginInput) {
+export async function login(data: LoginInput) {
   const exists = database.prepare(`
     SELECT * From users
     WHERE username = ?
@@ -37,7 +42,11 @@ export function login(data: LoginInput) {
     throw new AppError("User does not exists!", 404, "NOT_FOUND")
   }
 
-  if (exists.password !== data.password) {
+  // Compare password
+  const [salt, hashPassword] = exists.password.split(":");
+  const isCorrect = await cryptoServices.verifyPassword(data.password, salt, hashPassword);
+
+  if (!isCorrect) {
     throw new AppError("Invalid credentials", 400, "INVALID_CREDS")
   }
 
@@ -47,8 +56,12 @@ export function login(data: LoginInput) {
 }
 
 // User Signup ——————————————————————————————
-export function signup(data: SignupInput) {
+export async function signup(data: SignupInput) {
   const id = generateId();
+
+  // Password hashing
+  const password = await cryptoServices.hashPassword(data.password);
+  data.password = password;
 
   const user = database.prepare(`
     INSERT INTO users(id, username, password, role)

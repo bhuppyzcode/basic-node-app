@@ -10,7 +10,7 @@ export async function adminLogin(req: Request, res: Response, next: NextFunction
   try {
     const { username, password } = req.body;
 
-    const { user } = authServices.adminLogin({ username, password });
+    const { user } = await authServices.adminLogin({ username, password });
     const tokens = tokenServices.generateTokens(user);
 
     res
@@ -38,7 +38,7 @@ export async function login(req: Request, res: Response, next: NextFunction) {
   try {
     const { username, password } = req.body;
 
-    const { user } = authServices.login({ username, password });
+    const { user } = await authServices.login({ username, password });
     const tokens = tokenServices.generateTokens(user);
 
     res
@@ -65,7 +65,7 @@ export async function login(req: Request, res: Response, next: NextFunction) {
 export async function signup(req: Request, res: Response, next: NextFunction) {
   try {
     const { username, password } = req.body;
-    const data = authServices.signup({ username, password });
+    const data = await authServices.signup({ username, password });
 
     return sendResponse(res, 200, "Registration successful!", data)
   } catch (error) {
