@@ -8,6 +8,7 @@ function errorHandler(
   res: Response,
   __: NextFunction,
 ) {
+  // eslint-disable-next-line no-console
   console.error(chalk.red("GlobalErrorHandler:", err));
 
   if (err instanceof AppError) {

@@ -1,8 +1,5 @@
-import type { z } from "zod";
 import * as userSchemas from "../validators/common/users.validator.js";
+import type { z } from "zod";
 
-const CreateUserSchema = userSchemas.createUserSchema
-const UpdateUserSchema = userSchemas.updateUserSchema
-
-export type CreateUser = z.infer<typeof CreateUserSchema>;
-export type UpdateUser = z.infer<typeof UpdateUserSchema>;
+export type CreateUser = z.infer<typeof userSchemas.createUserSchema>;
+export type UpdateUser = z.infer<typeof userSchemas.updateUserSchema>;

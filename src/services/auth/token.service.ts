@@ -9,10 +9,12 @@ const REFRESH_EXPIRY = process.env.JWT_REFRESH_EXPIRY! ?? "1d";
 const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET! ?? "JWT_ACCESS_SECRET";
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET! ?? "JWT_REFRESH_SECRET";
 
+// Decode token without throw error ——————————————————————————————
 export function decodeToken(token: string): TokenPayload {
   return jwt.verify(token, ACCESS_SECRET, { issuer, audience }) as TokenPayload;
 }
 
+// Generate access and refresh tokens ——————————————————————————————
 export function generateTokens(
   user: TokenPayload
 ): { accessToken: string, refreshToken: string } {
@@ -22,12 +24,13 @@ export function generateTokens(
   return { accessToken, refreshToken }
 }
 
+// Generate jwt token ——————————————————————————————
 export function generateToken(
   user: TokenPayload,
   type: "access" | "refresh",
 ): string {
   return jwt.sign(
-    { id: user.id, role: user.role, type: "access" },
+    { id: user.id, role: user.role, type },
     type === "access" ? ACCESS_SECRET : REFRESH_SECRET,
     {
       issuer,
@@ -39,7 +42,9 @@ export function generateToken(
   );
 }
 
-export function verifyAccessToken(
+
+// Verify jwt token ——————————————————————————————
+export function verifyToken(
   token: string,
   type: "access" | "refresh",
 ): TokenPayload | undefined {

@@ -1,16 +1,13 @@
 import * as authSchemas from "../validators/auth.validator.js";
+import { USER_ROLES } from "../constants/user.constants.js";
 import type { z } from "zod";
 
 // Token ——————————————————————————————
 export interface TokenPayload {
-  id: number;
-  role: string;
-  type?: "access" | "refresh";
+  id: string;
+  role: USER_ROLES;
 }
 
 // User Schemas ——————————————————————————————
-const LoginSchema = authSchemas.login
-const SignupSchema = authSchemas.signup
-
-export type LoginInput = z.infer<typeof LoginSchema>;
-export type SignupInput = z.infer<typeof SignupSchema>;
+export type LoginInput = z.infer<typeof authSchemas.login>;
+export type SignupInput = z.infer<typeof authSchemas.signup>;

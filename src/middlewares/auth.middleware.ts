@@ -1,16 +1,16 @@
-import { verifyAccessToken } from "../services/auth/token.service.js";
+import { verifyToken } from "../services/auth/token.service.js";
 import { getOne } from "../services/admin/users.service.js";
 import { Request, Response, NextFunction } from "express";
 import AppError from "../errors/AppError.js";
 
 function authenticate(
   req: Request,
-  res: Response,
+  _: Response,
   next: NextFunction,
 ): void {
   try {
     const token =
-      req.cookies?.token ??
+      req.cookies?.accessToken ??
       (req.headers.authorization?.startsWith("Bearer ")
         ? req.headers.authorization.slice(7)
         : undefined);
@@ -23,13 +23,13 @@ function authenticate(
       );
     }
 
-    const decoded = verifyAccessToken(token, "access");
-    const { user } = getOne(String(decoded?.id))
+    const decoded = verifyToken(token, "access");
+    const { user } = getOne(String(decoded?.id));
 
     req.user = user;
     next();
   } catch (error) {
-    next(error)
+    next(error);
   }
 };
 

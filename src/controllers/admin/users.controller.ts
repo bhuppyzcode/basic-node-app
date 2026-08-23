@@ -5,12 +5,11 @@ import sendResponse from "../../utils/response.util.js";
 // Create user ——————————————————————————————
 export async function createOne(req: Request, res: Response, next: NextFunction) {
   try {
-
     const data = usersServices.createOne(req.body);
-    return sendResponse(res, 200, "User created!", data)
 
+    return sendResponse(res, 200, "User created!", data);
   } catch (error) {
-    next(error)
+    next(error);
   }
 }
 
@@ -19,10 +18,9 @@ export async function getAll(_: Request, res: Response, next: NextFunction) {
   try {
     const data = usersServices.getAll();
 
-    return sendResponse(res, 200, "Users list!", data)
-
+    return sendResponse(res, 200, "Users list!", data);
   } catch (error) {
-    next(error)
+    next(error);
   }
 }
 
@@ -30,13 +28,11 @@ export async function getAll(_: Request, res: Response, next: NextFunction) {
 export async function getOne(req: Request, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
-
     const data = usersServices.getOne(String(id));
 
-    return sendResponse(res, 200, "User found!", data)
-
+    return sendResponse(res, 200, "User found!", data);
   } catch (error) {
-    next(error)
+    next(error);
   }
 }
 
@@ -44,13 +40,11 @@ export async function getOne(req: Request, res: Response, next: NextFunction) {
 export async function deleteOne(req: Request, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
-
     const data = usersServices.deleteOne(String(id));
 
-    return sendResponse(res, 200, "User deleted!", data)
-
+    return sendResponse(res, 200, "User deleted!", data);
   } catch (error) {
-    next(error)
+    next(error);
   }
 }
 
@@ -60,9 +54,9 @@ export async function updateOne(req: Request, res: Response, next: NextFunction)
     const { id } = req.params;
 
     const data = usersServices.updateOne(String(id), req.body);
-    return sendResponse(res, 200, "User updated!", data)
+    return sendResponse(res, 200, "User updated!", data);
 
   } catch (error) {
-    next(error)
+    next(error);
   }
 }

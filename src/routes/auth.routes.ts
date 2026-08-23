@@ -25,4 +25,10 @@ router.post(
   authController.logout
 )
 
+// Admin | User refresh token ——————————————————————————————
+router.post(
+  "/refresh",
+  authController.refreshToken
+)
+
 export default router;

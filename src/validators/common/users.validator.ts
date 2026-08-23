@@ -2,8 +2,7 @@ import * as userConstants from "../../constants/user.constants.js";
 import { z } from "zod";
 
 export const userIdParamsSchema = z.object({
-  id: z.string()
-    .refine((val) => Number.isInteger(Number(val)), "ID must be an integer"),
+  id: z.string().regex(/^[a-fA-F0-9]{24}$/, "Invalid user id"),
 });
 
 export const userRoleQuerySchema = z.object({
@@ -22,5 +21,11 @@ const userSchema = z.object({
     .enum(userConstants.USER_ROLES),
 });
 
-export const createUserSchema = userSchema;
+export const createUserSchema = userSchema.extend({
+  password: z
+    .string({ error: "Password is required" })
+    .min(1, "Password is required")
+    .min(8, "Password must be at least 8 characters")
+    .max(100, "Password must not exceed 100 characters")
+});
 export const updateUserSchema = userSchema.partial();
